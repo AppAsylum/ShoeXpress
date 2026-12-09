@@ -1,4 +1,4 @@
-import * as Haptics from 'expo-haptics';
+import * as Haptics from './haptics';
 import Toast from 'react-native-toast-message';
 import {useStore} from '../store/store';
 

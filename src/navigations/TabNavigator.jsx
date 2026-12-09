@@ -1,8 +1,8 @@
 import React from 'react';
 import {Platform, StyleSheet, View} from 'react-native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
-import {BlurView} from 'expo-blur';
-import {Ionicons} from '@expo/vector-icons';
+import {BlurView} from '@react-native-community/blur';
+import {Ionicons} from '@react-native-vector-icons/ionicons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import HomeScreen from '../screens/HomeScreen';
 import FavoritesScreen from '../screens/FavoritesScreen';
@@ -45,7 +45,7 @@ const TabNavigator = () => {
         tabBarItemStyle: styles.item,
         tabBarBackground: () =>
           Platform.OS === 'ios' ? (
-            <BlurView tint="dark" intensity={60} style={StyleSheet.absoluteFill} />
+            <BlurView blurType="dark" blurAmount={20} reducedTransparencyFallbackColor="rgba(11,11,13,0.96)" style={StyleSheet.absoluteFill} />
           ) : (
             <View style={[StyleSheet.absoluteFill, {backgroundColor: 'rgba(11,11,13,0.96)'}]} />
           ),

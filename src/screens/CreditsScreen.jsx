@@ -1,9 +1,8 @@
 import React from 'react';
-import {FlatList, Linking, StyleSheet, Text, View} from 'react-native';
+import {FlatList, Linking, StatusBar, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {Ionicons} from '@expo/vector-icons';
-import {StatusBar} from 'expo-status-bar';
-import Constants from 'expo-constants';
+import {Ionicons} from '@react-native-vector-icons/ionicons';
+import {version as appVersion} from '../../package.json';
 import ScreenHeader from '../components/ui/ScreenHeader';
 import PressableScale from '../components/ui/PressableScale';
 import ShoeImage from '../components/ui/ShoeImage';
@@ -21,11 +20,11 @@ const welcome = {
 const thumbFor = key => welcome[key] || ShoeData.find(s => s.photoKey === key)?.imagelink_square;
 
 const CreditsScreen = ({navigation}) => {
-  const version = Constants.expoConfig?.version ?? '1.0.0';
+  const version = appVersion;
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <StatusBar style="light" />
+      <StatusBar barStyle="light-content" />
       <FlatList
         data={CREDITS}
         keyExtractor={c => c.key}

@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {Pressable, StyleSheet, Text, TextInput, View} from 'react-native';
-import {Ionicons} from '@expo/vector-icons';
+import {Ionicons} from '@react-native-vector-icons/ionicons';
 import {COLORS, FONTFAMILY, FONTSIZE, RADIUS, SPACING, TYPE} from '../../Constants/theme';
 
 const TextField = ({label, icon, error, hint, secure, style, ...inputProps}) => {

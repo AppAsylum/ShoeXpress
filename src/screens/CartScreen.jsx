@@ -1,9 +1,8 @@
 import React from 'react';
-import {FlatList, StyleSheet, Text, View} from 'react-native';
+import {FlatList, StatusBar, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useBottomTabBarHeight} from '@react-navigation/bottom-tabs';
-import {StatusBar} from 'expo-status-bar';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '../utils/haptics';
 import {useStore} from '../store/store';
 import ScreenHeader from '../components/ui/ScreenHeader';
 import EmptyState from '../components/ui/EmptyState';
@@ -26,7 +25,7 @@ const CartScreen = ({navigation}) => {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <StatusBar style="light" />
+      <StatusBar barStyle="light-content" />
       <ScreenHeader
         title="Cart"
         subtitle={count ? `${count} ${count === 1 ? 'pair' : 'pairs'} ready to go` : undefined}

@@ -1,8 +1,7 @@
 import React from 'react';
-import {FlatList, StyleSheet, useWindowDimensions} from 'react-native';
+import {FlatList, StatusBar, StyleSheet, useWindowDimensions} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useBottomTabBarHeight} from '@react-navigation/bottom-tabs';
-import {StatusBar} from 'expo-status-bar';
 import {useStore} from '../store/store';
 import ScreenHeader from '../components/ui/ScreenHeader';
 import EmptyState from '../components/ui/EmptyState';
@@ -21,7 +20,7 @@ const FavoritesScreen = ({navigation}) => {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <StatusBar style="light" />
+      <StatusBar barStyle="light-content" />
       <ScreenHeader
         title="Favorites"
         subtitle={favorites.length ? `${favorites.length} saved ${favorites.length === 1 ? 'pair' : 'pairs'}` : undefined}

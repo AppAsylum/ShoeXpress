@@ -1,10 +1,9 @@
 import React, {useState} from 'react';
-import {ScrollView, StyleSheet, Text, View} from 'react-native';
+import {ScrollView, StatusBar, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
-import {LinearGradient} from 'expo-linear-gradient';
-import {Ionicons} from '@expo/vector-icons';
-import {StatusBar} from 'expo-status-bar';
-import * as Haptics from 'expo-haptics';
+import LinearGradient from 'react-native-linear-gradient';
+import {Ionicons} from '@react-native-vector-icons/ionicons';
+import * as Haptics from '../utils/haptics';
 import {useStore} from '../store/store';
 import ScreenHeader from '../components/ui/ScreenHeader';
 import Button from '../components/ui/Button';
@@ -70,7 +69,7 @@ const PaymentScreen = ({navigation, route}) => {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <StatusBar style="light" />
+      <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={{paddingBottom: 140 + insets.bottom}} showsVerticalScrollIndicator={false}>
         <ScreenHeader title="Payment" subtitle="Choose how you’d like to pay" onBack={() => navigation.goBack()} />
 

@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {Animated, StyleSheet, Text} from 'react-native';
-import {Ionicons} from '@expo/vector-icons';
+import {Ionicons} from '@react-native-vector-icons/ionicons';
 import {COLORS, SPACING, TYPE} from '../Constants/theme';
 
 // Full-screen "order confirmed" moment: a volt check pops in with a ripple.

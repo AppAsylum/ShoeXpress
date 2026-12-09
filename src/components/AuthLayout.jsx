@@ -1,7 +1,6 @@
 import React from 'react';
-import {KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {StatusBar} from 'expo-status-bar';
 import {LogoTile} from './ui/Logo';
 import {IconButton} from './ui/Button';
 import {COLORS, SPACING, TYPE} from '../Constants/theme';
@@ -9,7 +8,7 @@ import {COLORS, SPACING, TYPE} from '../Constants/theme';
 // Shared frame for sign up / login / forgot password.
 const AuthLayout = ({title, subtitle, onBack, children, footer}) => (
   <SafeAreaView style={styles.screen}>
-    <StatusBar style="light" />
+    <StatusBar barStyle="light-content" />
     <KeyboardAvoidingView style={{flex: 1}} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView
         contentContainerStyle={styles.content}

@@ -5,13 +5,12 @@
 <h1 align="center">ShoeXpress</h1>
 
 <p align="center">
-  A modern sneaker store app built with <a href="https://expo.dev">Expo</a> and React Native.
+  A modern sneaker store app built with React Native (React Native CLI).
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Expo-SDK%2058-000?logo=expo" alt="Expo SDK 58" />
   <img src="https://img.shields.io/badge/React%20Native-0.88-61DAFB?logo=react&logoColor=white" alt="React Native 0.88" />
-  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android-lightgrey" alt="iOS and Android" />
+  <img src="https://img.shields.io/badge/platform-iOS-lightgrey" alt="iOS" />
 </p>
 
 ## Screenshots
@@ -49,33 +48,39 @@
 
 | | |
 |---|---|
-| Framework | Expo SDK 58, React Native 0.88, React 19 |
+| Framework | React Native 0.88 (React Native CLI), React 19 |
 | Navigation | React Navigation 7 (native stack + bottom tabs) |
 | State | Zustand 5 + Immer, persisted with AsyncStorage |
-| UI | expo-image, expo-linear-gradient, expo-blur, expo-haptics, react-native-svg, @expo/vector-icons |
-| Testing | Jest (jest-expo) + React Native Testing Library |
+| UI | react-native-linear-gradient, @react-native-community/blur, react-native-haptic-feedback, react-native-svg, @react-native-vector-icons/ionicons |
+| Testing | Jest (@react-native/jest-preset) + React Native Testing Library |
 
 ## Getting started
 
+Requires Xcode, Node 22+, Ruby with Bundler, and CocoaPods.
+
 ```sh
 npm install
-npx expo start
+bundle install      # first time only
+npm run pods        # installs iOS native dependencies
+npm run ios         # builds and opens the app in the iPhone 13 simulator
 ```
 
-Scan the QR code with **Expo Go** on your phone, or press `i` for the iOS simulator or `a` for the Android emulator.
-
-> Expo Go shows its own icon and splash screen. To see the ShoeXpress app icon and splash, make a development build with `npx expo run:ios` / `npx expo run:android` or [EAS Build](https://docs.expo.dev/build/introduction/).
+The first iOS build takes a while. After that, `npm start` and pressing `i` reopens the app, and JavaScript changes reload instantly. Run `npm run pods` again after adding a package with native code.
 
 | Command | What it does |
 |---|---|
-| `npm start` | Start the dev server |
+| `npm run ios` | Build and run on the iPhone 13 simulator |
+| `npm start` | Start Metro, the JavaScript dev server |
+| `npm run pods` | Install iOS native dependencies |
 | `npm test` | Run the tests |
 | `npm run lint` | Lint the project |
 
 ## Project structure
 
 ```
-App.jsx                 Fonts, splash, launch screen, navigation, toasts
+App.jsx                 Launch screen, navigation, toasts
+index.js                App entry point
+ios/                    Native iOS project (open ios/ShoeXpress.xcworkspace in Xcode)
 src/
   Constants/            Theme (colors, type, spacing), shoe catalog, photo credits
   components/           ShoeCard, CartItem, OrderHistoryCard, SuccessOverlay, ...
@@ -83,7 +88,8 @@ src/
   navigations/          Stack and tab navigators
   screens/              Launch, Welcome, auth, Home, Details, Cart, Payment, ...
   store/                Zustand store (cart, favorites, orders)
-assets/                 App icon, adaptive icon, splash, favicon
+assets/                 App icon and splash artwork (source files)
+src/assets/fonts/       Poppins, linked into the iOS app with `npx react-native-asset`
 docs/screenshots/       README screenshots
 ```
 

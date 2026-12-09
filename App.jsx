@@ -1,19 +1,13 @@
-import React, {useCallback, useEffect, useState} from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import React, {useEffect, useState} from 'react';
+import {StatusBar, StyleSheet, Text, View} from 'react-native';
 import {NavigationContainer, DarkTheme} from '@react-navigation/native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
-import {StatusBar} from 'expo-status-bar';
-import * as SplashScreen from 'expo-splash-screen';
-import {useFonts} from 'expo-font';
-import {Ionicons} from '@expo/vector-icons';
+import {Ionicons} from '@react-native-vector-icons/ionicons';
 import Toast from 'react-native-toast-message';
 import AppNavigator from './src/navigations/AppNavigator';
 import LaunchScreen from './src/screens/LaunchScreen';
 import {useStore} from './src/store/store';
 import {COLORS, FONTFAMILY, RADIUS, SPACING} from './src/Constants/theme';
-
-// Keep the native splash up until fonts and saved data are ready.
-SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const navTheme = {
   ...DarkTheme,
@@ -55,30 +49,17 @@ const useHydrated = () => {
 };
 
 const App = () => {
-  const [fontsLoaded] = useFonts({
-    'Poppins-Regular': require('./src/assets/fonts/Poppins-Regular.ttf'),
-    'Poppins-Medium': require('./src/assets/fonts/Poppins-Medium.ttf'),
-    'Poppins-SemiBold': require('./src/assets/fonts/Poppins-SemiBold.ttf'),
-    'Poppins-Bold': require('./src/assets/fonts/Poppins-Bold.ttf'),
-    'Poppins-ExtraBold': require('./src/assets/fonts/Poppins-ExtraBold.ttf'),
-    'Poppins-Black': require('./src/assets/fonts/Poppins-Black.ttf'),
-    ...Ionicons.font,
-  });
   const hydrated = useHydrated();
   const hasOnboarded = useStore(s => s.hasOnboarded);
   const [launchDone, setLaunchDone] = useState(false);
-  const ready = fontsLoaded && hydrated;
-
-  const onLayout = useCallback(() => {
-    if (ready) SplashScreen.hideAsync().catch(() => {});
-  }, [ready]);
-
-  if (!ready) return null;
+  // Fonts are bundled natively; wait only for saved data. The root view is
+  // already the app background colour, so there is no flash while waiting.
+  if (!hydrated) return null;
 
   return (
     <SafeAreaProvider>
-      <View style={styles.root} onLayout={onLayout}>
-        <StatusBar style="light" />
+      <View style={styles.root}>
+        <StatusBar barStyle="light-content" />
         <NavigationContainer theme={navTheme}>
           <AppNavigator initialRouteName={hasOnboarded ? 'Login' : 'Welcome'} />
         </NavigationContainer>

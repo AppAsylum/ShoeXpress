@@ -1,9 +1,8 @@
 import React, {useState} from 'react';
-import {Animated, Pressable, StyleSheet, Text, View, useWindowDimensions} from 'react-native';
+import {Animated, Pressable, StatusBar, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {LinearGradient} from 'expo-linear-gradient';
-import {Ionicons} from '@expo/vector-icons';
-import {StatusBar} from 'expo-status-bar';
+import LinearGradient from 'react-native-linear-gradient';
+import {Ionicons} from '@react-native-vector-icons/ionicons';
 import {useStore} from '../store/store';
 import ShoeImage from '../components/ui/ShoeImage';
 import Button, {IconButton} from '../components/ui/Button';
@@ -35,7 +34,7 @@ const DetailsScreen = ({navigation, route}) => {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="light" />
+      <StatusBar barStyle="light-content" />
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}
         scrollEventThrottle={16}

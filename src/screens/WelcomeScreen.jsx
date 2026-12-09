@@ -1,9 +1,7 @@
 import React, {useRef, useState} from 'react';
-import {Animated, StyleSheet, Text, View, useWindowDimensions} from 'react-native';
-import {LinearGradient} from 'expo-linear-gradient';
+import {Animated, Image, StatusBar, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {StatusBar} from 'expo-status-bar';
-import {Image} from 'expo-image';
 import Button from '../components/ui/Button';
 import {Wordmark} from '../components/ui/Logo';
 import {useStore} from '../store/store';
@@ -57,7 +55,7 @@ const WelcomeScreen = ({navigation}) => {
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="light" />
+      <StatusBar barStyle="light-content" />
       <Animated.FlatList
         ref={listRef}
         data={SLIDES}
@@ -82,7 +80,7 @@ const WelcomeScreen = ({navigation}) => {
           return (
             <View style={{width, height, overflow: 'hidden'}}>
               <Animated.View style={[StyleSheet.absoluteFill, {transform: [{translateX}]}]}>
-                <Image source={item.image} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
+                <Image source={item.image} style={StyleSheet.absoluteFill} resizeMode="cover" />
               </Animated.View>
               <LinearGradient
                 colors={['rgba(11,11,13,0.35)', 'rgba(11,11,13,0)', 'rgba(11,11,13,0.85)', COLORS.bg]}
