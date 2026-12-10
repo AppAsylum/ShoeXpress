@@ -1,19 +1,13 @@
-import React, {useCallback, useEffect, useState} from 'react';
-import {StyleSheet, Text, View} from 'react-native';
-import {NavigationContainer, DarkTheme} from '@react-navigation/native';
+import React, {useEffect, useState} from 'react';
+import {DevSettings, StatusBar, StyleSheet, Text, View} from 'react-native';
+import {NavigationContainer, DarkTheme, createNavigationContainerRef} from '@react-navigation/native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
-import {StatusBar} from 'expo-status-bar';
-import * as SplashScreen from 'expo-splash-screen';
-import {useFonts} from 'expo-font';
-import {Ionicons} from '@expo/vector-icons';
+import {Ionicons} from '@react-native-vector-icons/ionicons';
 import Toast from 'react-native-toast-message';
 import AppNavigator from './src/navigations/AppNavigator';
 import LaunchScreen from './src/screens/LaunchScreen';
 import {useStore} from './src/store/store';
 import {COLORS, FONTFAMILY, RADIUS, SPACING} from './src/Constants/theme';
-
-// Keep the native splash up until fonts and saved data are ready.
-SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const navTheme = {
   ...DarkTheme,
@@ -44,6 +38,19 @@ const toastConfig = {
   success: props => <ToastCard {...props} />,
 };
 
+const navigationRef = createNavigationContainerRef();
+
+// Development builds only: shake the phone → "Show welcome screen" replays the
+// onboarding carousel without reinstalling the app.
+if (__DEV__ && process.env.NODE_ENV !== 'test') {
+  DevSettings.addMenuItem('Show welcome screen', () => {
+    useStore.setState({hasOnboarded: false});
+    if (navigationRef.isReady()) {
+      navigationRef.reset({index: 0, routes: [{name: 'Welcome'}]});
+    }
+  });
+}
+
 const useHydrated = () => {
   const [hydrated, setHydrated] = useState(useStore.persist.hasHydrated());
   useEffect(() => {
@@ -55,31 +62,18 @@ const useHydrated = () => {
 };
 
 const App = () => {
-  const [fontsLoaded] = useFonts({
-    'Poppins-Regular': require('./src/assets/fonts/Poppins-Regular.ttf'),
-    'Poppins-Medium': require('./src/assets/fonts/Poppins-Medium.ttf'),
-    'Poppins-SemiBold': require('./src/assets/fonts/Poppins-SemiBold.ttf'),
-    'Poppins-Bold': require('./src/assets/fonts/Poppins-Bold.ttf'),
-    'Poppins-ExtraBold': require('./src/assets/fonts/Poppins-ExtraBold.ttf'),
-    'Poppins-Black': require('./src/assets/fonts/Poppins-Black.ttf'),
-    ...Ionicons.font,
-  });
   const hydrated = useHydrated();
   const hasOnboarded = useStore(s => s.hasOnboarded);
   const [launchDone, setLaunchDone] = useState(false);
-  const ready = fontsLoaded && hydrated;
-
-  const onLayout = useCallback(() => {
-    if (ready) SplashScreen.hideAsync().catch(() => {});
-  }, [ready]);
-
-  if (!ready) return null;
+  // Fonts are bundled natively; wait only for saved data. The root view is
+  // already the app background colour, so there is no flash while waiting.
+  if (!hydrated) return null;
 
   return (
     <SafeAreaProvider>
-      <View style={styles.root} onLayout={onLayout}>
-        <StatusBar style="light" />
-        <NavigationContainer theme={navTheme}>
+      <View style={styles.root}>
+        <StatusBar barStyle="light-content" />
+        <NavigationContainer ref={navigationRef} theme={navTheme}>
           <AppNavigator initialRouteName={hasOnboarded ? 'Login' : 'Welcome'} />
         </NavigationContainer>
         <Toast config={toastConfig} topOffset={56} />

@@ -1,14 +1,14 @@
 import React from 'react';
-import {FlatList, Linking, StyleSheet, Text, View} from 'react-native';
+import {FlatList, Linking, StatusBar, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {Ionicons} from '@expo/vector-icons';
-import {StatusBar} from 'expo-status-bar';
-import Constants from 'expo-constants';
+import {Ionicons} from '@react-native-vector-icons/ionicons';
+import {version as appVersion} from '../../package.json';
 import ScreenHeader from '../components/ui/ScreenHeader';
 import PressableScale from '../components/ui/PressableScale';
 import ShoeImage from '../components/ui/ShoeImage';
 import {LogoTile} from '../components/ui/Logo';
 import CREDITS from '../Constants/credits';
+import {FadeIn, stagger} from '../components/ui/Motion';
 import ShoeData from '../Constants/ShoeData';
 import {COLORS, FONTFAMILY, FONTSIZE, RADIUS, SPACING, TYPE} from '../Constants/theme';
 
@@ -21,11 +21,11 @@ const welcome = {
 const thumbFor = key => welcome[key] || ShoeData.find(s => s.photoKey === key)?.imagelink_square;
 
 const CreditsScreen = ({navigation}) => {
-  const version = Constants.expoConfig?.version ?? '1.0.0';
+  const version = appVersion;
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <StatusBar style="light" />
+      <StatusBar barStyle="light-content" />
       <FlatList
         data={CREDITS}
         keyExtractor={c => c.key}
@@ -49,7 +49,8 @@ const CreditsScreen = ({navigation}) => {
             </Text>
           </View>
         }
-        renderItem={({item}) => (
+        renderItem={({item, index}) => (
+          <FadeIn delay={120 + stagger(index, 40, 12)}>
           <PressableScale
             onPress={() => item.url && Linking.openURL(item.url)}
             scaleTo={0.98}
@@ -68,6 +69,7 @@ const CreditsScreen = ({navigation}) => {
             </View>
             <Ionicons name="open-outline" size={16} color={COLORS.textFaint} />
           </PressableScale>
+          </FadeIn>
         )}
       />
     </SafeAreaView>

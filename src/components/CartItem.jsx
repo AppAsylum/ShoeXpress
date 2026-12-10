@@ -1,8 +1,9 @@
 import React from 'react';
 import {StyleSheet, Text, View} from 'react-native';
-import {Ionicons} from '@expo/vector-icons';
+import {Ionicons} from '@react-native-vector-icons/ionicons';
 import PressableScale from './ui/PressableScale';
 import ShoeImage from './ui/ShoeImage';
+import {Bump, CountUp} from './ui/Motion';
 import {COLORS, FONTFAMILY, FONTSIZE, RADIUS, SPACING} from '../Constants/theme';
 
 const Stepper = ({quantity, onMinus, onPlus}) => (
@@ -10,7 +11,9 @@ const Stepper = ({quantity, onMinus, onPlus}) => (
     <PressableScale onPress={onMinus} scaleTo={0.85} hitSlop={6} style={styles.stepBtn} accessibilityLabel="Decrease quantity">
       <Ionicons name={quantity === 1 ? 'trash-outline' : 'remove'} size={16} color={COLORS.text} />
     </PressableScale>
-    <Text style={styles.qty}>{quantity}</Text>
+    <Bump trigger={quantity} to={1.4}>
+      <Text style={styles.qty}>{quantity}</Text>
+    </Bump>
     <PressableScale onPress={onPlus} scaleTo={0.85} hitSlop={6} style={[styles.stepBtn, styles.stepPlus]} accessibilityLabel="Increase quantity">
       <Ionicons name="add" size={16} color={COLORS.onAccent} />
     </PressableScale>
@@ -25,7 +28,7 @@ const CartItem = ({item, onPress, onIncrement, onDecrement}) => (
       <View style={styles.meta}>
         <Text style={styles.brand}>{item.name}</Text>
         <Text style={styles.model} numberOfLines={2}>{item.model}</Text>
-        {item.ItemPrice ? <Text style={styles.total}>${item.ItemPrice}</Text> : null}
+        {item.ItemPrice ? <CountUp value={item.ItemPrice} prefix="$" style={styles.total} /> : null}
       </View>
     </View>
     {item.prices.map(p => (

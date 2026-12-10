@@ -1,6 +1,6 @@
 import React from 'react';
 import {StyleSheet, Text, View} from 'react-native';
-import {Ionicons} from '@expo/vector-icons';
+import {Ionicons} from '@react-native-vector-icons/ionicons';
 import PressableScale from './ui/PressableScale';
 import ShoeImage from './ui/ShoeImage';
 import {COLORS, FONTFAMILY, FONTSIZE, RADIUS, SPACING} from '../Constants/theme';

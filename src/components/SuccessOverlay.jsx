@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
-import {Animated, StyleSheet, Text} from 'react-native';
-import {Ionicons} from '@expo/vector-icons';
+import {Animated, StyleSheet, Text, View} from 'react-native';
+import {Ionicons} from '@react-native-vector-icons/ionicons';
 import {COLORS, SPACING, TYPE} from '../Constants/theme';
 
 // Full-screen "order confirmed" moment: a volt check pops in with a ripple.
@@ -19,18 +19,21 @@ const SuccessOverlay = ({title = 'Order confirmed', subtitle}) => {
 
   return (
     <Animated.View style={[styles.overlay, {opacity: fade}]}>
-      <Animated.View
-        style={[
-          styles.ripple,
-          {
-            opacity: ripple.interpolate({inputRange: [0, 1], outputRange: [0.5, 0]}),
-            transform: [{scale: ripple.interpolate({inputRange: [0, 1], outputRange: [0.6, 2.4]})}],
-          },
-        ]}
-      />
-      <Animated.View style={[styles.check, {transform: [{scale: pop}]}]}>
-        <Ionicons name="checkmark" size={56} color={COLORS.onAccent} />
-      </Animated.View>
+      {/* Ripple and check share one box so the ripple is centred on the check. */}
+      <View style={styles.badge}>
+        <Animated.View
+          style={[
+            styles.ripple,
+            {
+              opacity: ripple.interpolate({inputRange: [0, 1], outputRange: [0.5, 0]}),
+              transform: [{scale: ripple.interpolate({inputRange: [0, 1], outputRange: [0.6, 2.4]})}],
+            },
+          ]}
+        />
+        <Animated.View style={[styles.check, {transform: [{scale: pop}]}]}>
+          <Ionicons name="checkmark" size={56} color={COLORS.onAccent} />
+        </Animated.View>
+      </View>
       <Text style={[TYPE.title, styles.text]}>{title}</Text>
       {subtitle ? <Text style={[TYPE.body, styles.text]}>{subtitle}</Text> : null}
     </Animated.View>
@@ -48,8 +51,17 @@ const styles = StyleSheet.create({
     zIndex: 10,
     padding: SPACING.xxl,
   },
+  badge: {
+    width: 120,
+    height: 120,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: SPACING.xl,
+  },
   ripple: {
     position: 'absolute',
+    top: 0,
+    left: 0,
     width: 120,
     height: 120,
     borderRadius: 60,
@@ -62,7 +74,6 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.accent,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: SPACING.xl,
   },
   text: {textAlign: 'center', marginTop: SPACING.xs},
 });

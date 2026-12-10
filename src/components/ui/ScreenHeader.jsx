@@ -1,6 +1,7 @@
 import React from 'react';
 import {StyleSheet, Text, View} from 'react-native';
 import {IconButton} from './Button';
+import {FadeIn} from './Motion';
 import {COLORS, SPACING, TYPE} from '../../Constants/theme';
 
 // Large left-aligned title with optional back button and right slot.
@@ -13,10 +14,10 @@ const ScreenHeader = ({title, subtitle, onBack, right}) => (
       </View>
     )}
     <View style={styles.titleRow}>
-      <View style={{flex: 1}}>
+      <FadeIn style={{flex: 1}} from={10}>
         <Text style={TYPE.title}>{title}</Text>
         {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
-      </View>
+      </FadeIn>
       {!onBack && right}
     </View>
   </View>

@@ -1,6 +1,7 @@
-import * as Haptics from 'expo-haptics';
+import * as Haptics from './haptics';
 import Toast from 'react-native-toast-message';
 import {useStore} from '../store/store';
+import {animateLayout} from '../components/ui/Motion';
 
 // Default size used when adding straight from a product card.
 export const DEFAULT_SIZE = '9';
@@ -32,6 +33,7 @@ export const addShoeToCart = (shoe, size = DEFAULT_SIZE) => {
 export const toggleFavourite = shoe => {
   const {addToFavoriteList, deleteFromFavoriteList} = useStore.getState();
   Haptics.selectionAsync().catch(() => {});
+  animateLayout(); // Saved list items slide out/in smoothly
   if (shoe.favourite) deleteFromFavoriteList(shoe.type, shoe.id);
   else addToFavoriteList(shoe.type, shoe.id);
 };

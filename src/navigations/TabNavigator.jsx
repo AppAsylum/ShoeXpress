@@ -1,14 +1,15 @@
-import React from 'react';
-import {Platform, StyleSheet, View} from 'react-native';
+import React, {useEffect, useRef} from 'react';
+import {Animated, Platform, StyleSheet, View} from 'react-native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
-import {BlurView} from 'expo-blur';
-import {Ionicons} from '@expo/vector-icons';
+import {BlurView} from '@react-native-community/blur';
+import {Ionicons} from '@react-native-vector-icons/ionicons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import HomeScreen from '../screens/HomeScreen';
 import FavoritesScreen from '../screens/FavoritesScreen';
 import CartScreen from '../screens/CartScreen';
 import OrderHistoryScreen from '../screens/OrderHistoryScreen';
 import {useStore} from '../store/store';
+import {Bump} from '../components/ui/Motion';
 import {COLORS, FONTFAMILY} from '../Constants/theme';
 
 const Tab = createBottomTabNavigator();
@@ -21,11 +22,36 @@ const ICONS = {
 };
 const LABELS = {Home: 'Home', Cart: 'Cart', Favorite: 'Saved', History: 'Orders'};
 
-const TabIcon = ({route, focused, color}) => (
-  <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
-    <Ionicons name={ICONS[route.name][focused ? 0 : 1]} size={22} color={color} />
-  </View>
-);
+// Tab icon springs up when it becomes the active tab; the pill behind it
+// grows in. The cart icon also bumps whenever the cart count changes.
+const TabIcon = ({route, focused, color, cartCount}) => {
+  const v = useRef(new Animated.Value(focused ? 1 : 0)).current;
+  useEffect(() => {
+    Animated.spring(v, {toValue: focused ? 1 : 0, friction: 6, tension: 120, useNativeDriver: true}).start();
+  }, [focused, v]);
+  return (
+    <View style={styles.iconWrap}>
+      <Animated.View
+        style={[
+          StyleSheet.absoluteFill,
+          styles.iconWrapActive,
+          {opacity: v, transform: [{scaleX: v.interpolate({inputRange: [0, 1], outputRange: [0.4, 1]})}]},
+        ]}
+      />
+      <Animated.View
+        style={{
+          transform: [
+            {translateY: v.interpolate({inputRange: [0, 1], outputRange: [0, -2]})},
+            {scale: v.interpolate({inputRange: [0, 1], outputRange: [0.92, 1.08]})},
+          ],
+        }}>
+        <Bump trigger={route.name === 'Cart' ? cartCount : 0} to={1.3}>
+          <Ionicons name={ICONS[route.name][focused ? 0 : 1]} size={22} color={color} />
+        </Bump>
+      </Animated.View>
+    </View>
+  );
+};
 
 const TabNavigator = () => {
   const insets = useSafeAreaInsets();
@@ -40,12 +66,12 @@ const TabNavigator = () => {
         tabBarInactiveTintColor: COLORS.textMuted,
         tabBarLabel: LABELS[route.name],
         tabBarLabelStyle: styles.label,
-        tabBarIcon: props => <TabIcon route={route} {...props} />,
+        tabBarIcon: props => <TabIcon route={route} cartCount={cartCount} {...props} />,
         tabBarStyle: [styles.bar, {height: 64 + insets.bottom, paddingBottom: insets.bottom}],
         tabBarItemStyle: styles.item,
         tabBarBackground: () =>
           Platform.OS === 'ios' ? (
-            <BlurView tint="dark" intensity={60} style={StyleSheet.absoluteFill} />
+            <BlurView blurType="dark" blurAmount={20} reducedTransparencyFallbackColor="rgba(11,11,13,0.96)" style={StyleSheet.absoluteFill} />
           ) : (
             <View style={[StyleSheet.absoluteFill, {backgroundColor: 'rgba(11,11,13,0.96)'}]} />
           ),
