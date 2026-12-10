@@ -1,14 +1,26 @@
-import React from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@react-native-vector-icons/ionicons';
 import PressableScale from './ui/PressableScale';
 import ShoeImage from './ui/ShoeImage';
+import {Bump, FadeIn, stagger} from './ui/Motion';
 import {COLORS, FONTFAMILY, FONTSIZE, RADIUS, SPACING} from '../Constants/theme';
 
-// Product tile for the home grid.
-const ShoeCard = ({shoe, width, onPress, onAdd, onToggleFavourite}) => {
+// Product tile for the home grid. Fades in (staggered by `index`), the heart
+// pops when toggled and the + briefly turns into a tick after adding.
+const ShoeCard = ({shoe, width, index = 0, onPress, onAdd, onToggleFavourite}) => {
   const price = shoe.prices[0];
+  const [added, setAdded] = useState(false);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const add = () => {
+    onAdd();
+    setAdded(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setAdded(false), 1200);
+  };
   return (
+    <FadeIn delay={stagger(index)}>
     <PressableScale onPress={onPress} style={[styles.card, {width}]} scaleTo={0.97}>
       <View>
         <ShoeImage source={shoe.imagelink_square} style={[styles.image, {height: width}]} />
@@ -18,11 +30,13 @@ const ShoeCard = ({shoe, width, onPress, onAdd, onToggleFavourite}) => {
           scaleTo={0.85}
           accessibilityLabel={shoe.favourite ? 'Remove from favorites' : 'Add to favorites'}
           style={styles.fav}>
-          <Ionicons
-            name={shoe.favourite ? 'heart' : 'heart-outline'}
-            size={16}
-            color={shoe.favourite ? COLORS.danger : COLORS.text}
-          />
+          <Bump trigger={shoe.favourite} to={1.4}>
+            <Ionicons
+              name={shoe.favourite ? 'heart' : 'heart-outline'}
+              size={16}
+              color={shoe.favourite ? COLORS.danger : COLORS.text}
+            />
+          </Bump>
         </PressableScale>
         <View style={styles.rating}>
           <Ionicons name="star" size={10} color={COLORS.star} />
@@ -38,16 +52,19 @@ const ShoeCard = ({shoe, width, onPress, onAdd, onToggleFavourite}) => {
             {price.price}
           </Text>
           <PressableScale
-            onPress={onAdd}
+            onPress={add}
             scaleTo={0.85}
             hitSlop={6}
             accessibilityLabel={`Add ${shoe.model} to cart`}
-            style={styles.add}>
-            <Ionicons name="add" size={20} color={COLORS.onAccent} />
+            style={[styles.add, added && styles.added]}>
+            <Bump trigger={added} to={1.35}>
+              <Ionicons name={added ? 'checkmark' : 'add'} size={20} color={COLORS.onAccent} />
+            </Bump>
           </PressableScale>
         </View>
       </View>
     </PressableScale>
+    </FadeIn>
   );
 };
 
@@ -100,4 +117,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  added: {backgroundColor: COLORS.text},
 });

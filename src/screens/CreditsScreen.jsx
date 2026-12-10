@@ -8,6 +8,7 @@ import PressableScale from '../components/ui/PressableScale';
 import ShoeImage from '../components/ui/ShoeImage';
 import {LogoTile} from '../components/ui/Logo';
 import CREDITS from '../Constants/credits';
+import {FadeIn, stagger} from '../components/ui/Motion';
 import ShoeData from '../Constants/ShoeData';
 import {COLORS, FONTFAMILY, FONTSIZE, RADIUS, SPACING, TYPE} from '../Constants/theme';
 
@@ -48,7 +49,8 @@ const CreditsScreen = ({navigation}) => {
             </Text>
           </View>
         }
-        renderItem={({item}) => (
+        renderItem={({item, index}) => (
+          <FadeIn delay={120 + stagger(index, 40, 12)}>
           <PressableScale
             onPress={() => item.url && Linking.openURL(item.url)}
             scaleTo={0.98}
@@ -67,6 +69,7 @@ const CreditsScreen = ({navigation}) => {
             </View>
             <Ionicons name="open-outline" size={16} color={COLORS.textFaint} />
           </PressableScale>
+          </FadeIn>
         )}
       />
     </SafeAreaView>

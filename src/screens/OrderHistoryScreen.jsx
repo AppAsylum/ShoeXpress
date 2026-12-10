@@ -1,16 +1,25 @@
-import React from 'react';
-import {FlatList, StatusBar, StyleSheet} from 'react-native';
+import React, {useState} from 'react';
+import {FlatList, RefreshControl, StatusBar, StyleSheet} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useBottomTabBarHeight} from '@react-navigation/bottom-tabs';
 import {useStore} from '../store/store';
 import ScreenHeader from '../components/ui/ScreenHeader';
 import EmptyState from '../components/ui/EmptyState';
 import OrderHistoryCard from '../components/OrderHistoryCard';
+import {FadeIn, animateLayout, stagger} from '../components/ui/Motion';
 import {COLORS, SPACING} from '../Constants/theme';
 
 const OrderHistoryScreen = ({navigation}) => {
   const orders = useStore(s => s.OrderHistoryLists);
   const tabBarHeight = useBottomTabBarHeight();
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = () => {
+    setRefreshing(true);
+    setTimeout(() => {
+      animateLayout();
+      setRefreshing(false);
+    }, 900);
+  };
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
@@ -33,11 +42,16 @@ const OrderHistoryScreen = ({navigation}) => {
           keyExtractor={(o, i) => o.orderId || String(i)}
           contentContainerStyle={{paddingHorizontal: SPACING.lg, paddingBottom: tabBarHeight + SPACING.xl, gap: SPACING.md}}
           showsVerticalScrollIndicator={false}
-          renderItem={({item}) => (
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={COLORS.accent} colors={[COLORS.accent]} />
+          }
+          renderItem={({item, index}) => (
+            <FadeIn delay={stagger(index, 80)}>
             <OrderHistoryCard
               order={item}
               onItemPress={shoe => navigation.push('Details', {index: shoe.index, id: shoe.id, type: shoe.type})}
             />
+            </FadeIn>
           )}
         />
       )}

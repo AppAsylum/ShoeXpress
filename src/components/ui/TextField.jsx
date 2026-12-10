@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {Pressable, StyleSheet, Text, TextInput, View} from 'react-native';
 import {Ionicons} from '@react-native-vector-icons/ionicons';
+import {Shake} from './Motion';
 import {COLORS, FONTFAMILY, FONTSIZE, RADIUS, SPACING, TYPE} from '../../Constants/theme';
 
 const TextField = ({label, icon, error, hint, secure, style, ...inputProps}) => {
@@ -11,7 +12,7 @@ const TextField = ({label, icon, error, hint, secure, style, ...inputProps}) => 
   return (
     <View style={style}>
       {label && <Text style={styles.label}>{label}</Text>}
-      <View style={[styles.field, {borderColor}]}>
+      <Shake trigger={error} style={[styles.field, {borderColor}]}>
         {icon && (
           <Ionicons name={icon} size={18} color={focused ? COLORS.accent : COLORS.textFaint} />
         )}
@@ -32,7 +33,7 @@ const TextField = ({label, icon, error, hint, secure, style, ...inputProps}) => 
             <Ionicons name={hidden ? 'eye-off-outline' : 'eye-outline'} size={18} color={COLORS.textMuted} />
           </Pressable>
         )}
-      </View>
+      </Shake>
       {(error || hint) && (
         <Text style={[styles.helper, error && {color: COLORS.danger}]}>{error || hint}</Text>
       )}

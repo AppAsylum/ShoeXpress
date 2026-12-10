@@ -42,7 +42,7 @@ const navigationRef = createNavigationContainerRef();
 
 // Development builds only: shake the phone → "Show welcome screen" replays the
 // onboarding carousel without reinstalling the app.
-if (__DEV__) {
+if (__DEV__ && process.env.NODE_ENV !== 'test') {
   DevSettings.addMenuItem('Show welcome screen', () => {
     useStore.setState({hasOnboarded: false});
     if (navigationRef.isReady()) {

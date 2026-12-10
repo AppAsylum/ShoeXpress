@@ -42,9 +42,10 @@ const FavoritesScreen = ({navigation}) => {
           columnWrapperStyle={{gap: GAP}}
           contentContainerStyle={{paddingHorizontal: SPACING.lg, paddingBottom: tabBarHeight + SPACING.xl, gap: GAP}}
           showsVerticalScrollIndicator={false}
-          renderItem={({item}) => (
+          renderItem={({item, index}) => (
             <ShoeCard
               shoe={item}
+              index={index}
               width={cardWidth}
               onPress={() => navigation.push('Details', {index: item.index, id: item.id, type: item.type})}
               onAdd={() => addShoeToCart(item)}

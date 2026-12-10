@@ -9,6 +9,7 @@ import ScreenHeader from '../components/ui/ScreenHeader';
 import Button from '../components/ui/Button';
 import PressableScale from '../components/ui/PressableScale';
 import SuccessOverlay from '../components/SuccessOverlay';
+import {Bump, FadeIn, PopIn, animateLayout, stagger} from '../components/ui/Motion';
 import {LogoMark} from '../components/ui/Logo';
 import {fakeRequest} from '../utils/validation';
 import {COLORS, FONTFAMILY, FONTSIZE, RADIUS, SPACING, TYPE} from '../Constants/theme';
@@ -56,7 +57,11 @@ const PaymentCard = ({active}) => (
 const PaymentScreen = ({navigation, route}) => {
   const insets = useSafeAreaInsets();
   const amount = route.params?.amount ?? useStore.getState().CartPrice;
-  const [method, setMethod] = useState('card');
+  const [method, setMethodRaw] = useState('card');
+  const setMethod = m => {
+    animateLayout();
+    setMethodRaw(m);
+  };
   const [processing, setProcessing] = useState(false);
   const [done, setDone] = useState(false);
   const selected = METHODS.find(m => m.key === method);
@@ -79,17 +84,23 @@ const PaymentScreen = ({navigation, route}) => {
         <ScreenHeader title="Payment" subtitle="Choose how you’d like to pay" onBack={() => navigation.goBack()} />
 
         <View style={styles.body}>
-          <PressableScale onPress={() => setMethod('card')} scaleTo={0.98}>
-            <PaymentCard active={method === 'card'} />
-          </PressableScale>
+          <FadeIn from={30}>
+            <PressableScale onPress={() => setMethod('card')} scaleTo={0.98}>
+              <Bump trigger={method === 'card'} to={method === 'card' ? 1.03 : 1}>
+                <PaymentCard active={method === 'card'} />
+              </Bump>
+            </PressableScale>
+          </FadeIn>
 
-          <Text style={styles.section}>Payment method</Text>
+          <FadeIn delay={120}>
+            <Text style={styles.section}>Payment method</Text>
+          </FadeIn>
           <View style={styles.methods}>
-            {METHODS.map(m => {
+            {METHODS.map((m, i) => {
               const active = m.key === method;
               return (
+                <FadeIn key={m.key} delay={180 + stagger(i, 70)}>
                 <PressableScale
-                  key={m.key}
                   onPress={() => setMethod(m.key)}
                   scaleTo={0.98}
                   accessibilityRole="radio"
@@ -103,14 +114,19 @@ const PaymentScreen = ({navigation, route}) => {
                     <Text style={styles.methodDetail}>{m.detail}</Text>
                   </View>
                   <View style={[styles.radio, active && styles.radioActive]}>
-                    {active && <View style={styles.radioDot} />}
+                    {active && (
+                      <PopIn>
+                        <View style={styles.radioDot} />
+                      </PopIn>
+                    )}
                   </View>
                 </PressableScale>
+                </FadeIn>
               );
             })}
           </View>
 
-          <View style={styles.summary}>
+          <FadeIn delay={480} style={styles.summary}>
             <View style={styles.row}>
               <Text style={styles.rowLabel}>Subtotal</Text>
               <Text style={styles.rowValue}>${amount}</Text>
@@ -123,7 +139,7 @@ const PaymentScreen = ({navigation, route}) => {
               <Text style={styles.rowLabel}>Estimated arrival</Text>
               <Text style={styles.rowValue}>2–4 days</Text>
             </View>
-          </View>
+          </FadeIn>
           <View style={styles.secure}>
             <Ionicons name="lock-closed" size={12} color={COLORS.textFaint} />
             <Text style={TYPE.caption}>Payments are encrypted and secure</Text>
@@ -131,7 +147,7 @@ const PaymentScreen = ({navigation, route}) => {
         </View>
       </ScrollView>
 
-      <View style={[styles.bottomBar, {paddingBottom: insets.bottom + SPACING.sm}]}>
+      <FadeIn delay={200} from={60} style={[styles.bottomBar, {paddingBottom: insets.bottom + SPACING.sm}]}>
         <View>
           <Text style={styles.rowLabel}>Total</Text>
           <Text style={styles.total}>${amount}</Text>
@@ -142,7 +158,7 @@ const PaymentScreen = ({navigation, route}) => {
           loading={processing}
           style={{flex: 1}}
         />
-      </View>
+      </FadeIn>
 
       {done && <SuccessOverlay title="Order confirmed" subtitle="Thanks for shopping with ShoeXpress. Your shoes are on the way." />}
     </SafeAreaView>

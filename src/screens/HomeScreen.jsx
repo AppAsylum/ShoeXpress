@@ -1,5 +1,5 @@
-import React, {useCallback, useMemo, useRef, useState} from 'react';
-import {FlatList, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, useWindowDimensions, View} from 'react-native';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {FlatList, Pressable, RefreshControl, ScrollView, StatusBar, StyleSheet, Text, TextInput, useWindowDimensions, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useBottomTabBarHeight} from '@react-navigation/bottom-tabs';
 import LinearGradient from 'react-native-linear-gradient';
@@ -12,12 +12,29 @@ import PressableScale from '../components/ui/PressableScale';
 import {IconButton} from '../components/ui/Button';
 import {Wordmark} from '../components/ui/Logo';
 import EmptyState from '../components/ui/EmptyState';
+import {Bump, FadeIn, Skeleton, SlowZoom, animateLayout} from '../components/ui/Motion';
 import {addShoeToCart, toggleFavourite} from '../utils/cartActions';
 import {COLORS, FONTFAMILY, FONTSIZE, RADIUS, SPACING, TYPE} from '../Constants/theme';
 
 const GUTTER = SPACING.lg;
 const GAP = SPACING.sm;
 const FEATURED_ID = '1'; // Air Jordan 1
+const LOAD_MS = 900; // simulated catalogue load (no backend yet)
+let catalogueLoaded = false; // show the loading skeleton only on the first visit
+
+// Placeholder grid shown while the catalogue "loads".
+const SkeletonGrid = ({cardWidth, columns}) => (
+  <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: GAP}}>
+    {Array.from({length: columns * 2}).map((_, i) => (
+      <View key={i} style={{width: cardWidth, gap: 8}}>
+        <Skeleton height={cardWidth} radius={RADIUS.lg} />
+        <Skeleton width="40%" height={10} />
+        <Skeleton width="80%" height={14} />
+        <Skeleton width="30%" height={16} />
+      </View>
+    ))}
+  </View>
+);
 
 const HomeScreen = ({navigation}) => {
   const ShoeList = useStore(s => s.ShoeList);
@@ -30,6 +47,26 @@ const HomeScreen = ({navigation}) => {
   const [query, setQuery] = useState('');
   const [brand, setBrand] = useState('All');
   const listRef = useRef(null);
+  const [loading, setLoading] = useState(!catalogueLoaded);
+  const [refreshing, setRefreshing] = useState(false);
+
+  useEffect(() => {
+    if (!loading) return;
+    const t = setTimeout(() => {
+      catalogueLoaded = true;
+      animateLayout();
+      setLoading(false);
+    }, LOAD_MS);
+    return () => clearTimeout(t);
+  }, [loading]);
+
+  const refresh = () => {
+    setRefreshing(true);
+    setTimeout(() => {
+      animateLayout();
+      setRefreshing(false);
+    }, LOAD_MS);
+  };
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -48,7 +85,13 @@ const HomeScreen = ({navigation}) => {
     [navigation],
   );
 
+  const search = q => {
+    animateLayout();
+    setQuery(q);
+  };
+
   const selectBrand = b => {
+    animateLayout();
     setBrand(b);
     listRef.current?.scrollToOffset({offset: 0, animated: true});
   };
@@ -62,23 +105,25 @@ const HomeScreen = ({navigation}) => {
           <View>
             <IconButton icon="bag-handle-outline" onPress={() => navigation.navigate('Cart')} label="Open cart" />
             {cartCount > 0 && (
-              <View style={styles.badge} pointerEvents="none">
+              <Bump trigger={cartCount} to={1.5} style={styles.badge} pointerEvents="none">
                 <Text style={styles.badgeText}>{cartCount > 9 ? '9+' : cartCount}</Text>
-              </View>
+              </Bump>
             )}
           </View>
         </View>
       </View>
 
-      <Text style={[TYPE.display, styles.headline]}>
-        Find your{'\n'}<Text style={{color: COLORS.accent}}>perfect pair</Text>
-      </Text>
+      <FadeIn delay={60}>
+        <Text style={[TYPE.display, styles.headline]}>
+          Find your{'\n'}<Text style={{color: COLORS.accent}}>perfect pair</Text>
+        </Text>
+      </FadeIn>
 
       <View style={styles.search}>
         <Ionicons name="search" size={18} color={query ? COLORS.accent : COLORS.textFaint} />
         <TextInput
           value={query}
-          onChangeText={setQuery}
+          onChangeText={search}
           placeholder="Search shoes or brands"
           placeholderTextColor={COLORS.textFaint}
           selectionColor={COLORS.accent}
@@ -87,7 +132,7 @@ const HomeScreen = ({navigation}) => {
           autoCorrect={false}
         />
         {query ? (
-          <Pressable onPress={() => setQuery('')} hitSlop={10} accessibilityLabel="Clear search">
+          <Pressable onPress={() => search('')} hitSlop={10} accessibilityLabel="Clear search">
             <Ionicons name="close-circle" size={18} color={COLORS.textMuted} />
           </Pressable>
         ) : null}
@@ -115,7 +160,9 @@ const HomeScreen = ({navigation}) => {
 
       {showFeatured ? (
         <PressableScale onPress={() => openDetails(featured)} scaleTo={0.98} style={styles.featured}>
-          <ShoeImage source={featured.imagelink_square} style={StyleSheet.absoluteFill} />
+          <SlowZoom style={StyleSheet.absoluteFill}>
+            <ShoeImage source={featured.imagelink_square} style={StyleSheet.absoluteFill} />
+          </SlowZoom>
           <LinearGradient
             colors={['rgba(11,11,13,0)', 'rgba(11,11,13,0.9)']}
             start={{x: 0.3, y: 0}}
@@ -142,6 +189,7 @@ const HomeScreen = ({navigation}) => {
         <Text style={TYPE.subheading}>{query.trim() ? 'Results' : brand === 'All' ? 'All shoes' : brand}</Text>
         <Text style={TYPE.label}>{results.length} {results.length === 1 ? 'item' : 'items'}</Text>
       </View>
+      {loading ? <SkeletonGrid cardWidth={cardWidth} columns={columns} /> : null}
     </View>
   );
 
@@ -151,17 +199,21 @@ const HomeScreen = ({navigation}) => {
       <FlatList
         ref={listRef}
         key={columns}
-        data={results}
+        data={loading ? [] : results}
         numColumns={columns}
         keyExtractor={s => s.id}
         ListHeaderComponent={header}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={COLORS.accent} colors={[COLORS.accent]} />
+        }
         ListEmptyComponent={
-          <EmptyState
+          loading ? null : <EmptyState
             icon="search-outline"
             title="No shoes found"
             subtitle={`Nothing matches “${query.trim()}”. Try another name or brand.`}
             actionTitle="Clear search"
             onAction={() => {
+              animateLayout();
               setQuery('');
               setBrand('All');
             }}
@@ -172,9 +224,10 @@ const HomeScreen = ({navigation}) => {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
-        renderItem={({item}) => (
+        renderItem={({item, index}) => (
           <ShoeCard
             shoe={item}
+            index={index}
             width={cardWidth}
             onPress={() => openDetails(item)}
             onAdd={() => addShoeToCart(item)}
