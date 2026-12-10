@@ -20,12 +20,17 @@ const METHODS = [
   {key: 'wallet', label: 'ShoeXpress Wallet', detail: 'Balance $250.00', icon: 'wallet-outline'},
 ];
 
+// The gradient is only a background fill: border, padding and radius live on a
+// plain View, because the legacy gradient view applies them a second time
+// under the New Architecture (double border, clipped card).
 const PaymentCard = ({active}) => (
-  <LinearGradient
-    colors={['#23232A', '#121215']}
-    start={{x: 0, y: 0}}
-    end={{x: 1, y: 1}}
-    style={[styles.card, active && styles.cardActive]}>
+  <View style={[styles.card, active && styles.cardActive]}>
+    <LinearGradient
+      colors={['#23232A', '#121215']}
+      start={{x: 0, y: 0}}
+      end={{x: 1, y: 1}}
+      style={StyleSheet.absoluteFill}
+    />
     <View style={styles.cardGlow} />
     <View style={styles.cardWatermark}>
       <LogoMark size={190} color="rgba(212,255,58,0.08)" cutColor="transparent" />
@@ -45,7 +50,7 @@ const PaymentCard = ({active}) => (
         <Text style={styles.cardValue}>02/30</Text>
       </View>
     </View>
-  </LinearGradient>
+  </View>
 );
 
 const PaymentScreen = ({navigation, route}) => {
