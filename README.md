@@ -17,16 +17,16 @@
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/01-launch.jpg" width="200" alt="Launch screen" /><br /><sub>Launch</sub></td>
-    <td align="center"><img src="docs/screenshots/02-home.jpg" width="200" alt="Home screen" /><br /><sub>Home</sub></td>
-    <td align="center"><img src="docs/screenshots/03-catalog.jpg" width="200" alt="Product catalog" /><br /><sub>Catalog</sub></td>
-    <td align="center"><img src="docs/screenshots/04-details.jpg" width="200" alt="Product details" /><br /><sub>Details</sub></td>
+    <td align="center"><img src="docs/screenshots/01-launch.png" width="200" alt="Launch screen" /><br /><sub>Launch</sub></td>
+    <td align="center"><img src="docs/screenshots/02-home.png" width="200" alt="Home screen" /><br /><sub>Home</sub></td>
+    <td align="center"><img src="docs/screenshots/03-catalog.png" width="200" alt="Product catalog" /><br /><sub>Catalog</sub></td>
+    <td align="center"><img src="docs/screenshots/04-details.png" width="200" alt="Product details" /><br /><sub>Details</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/05-favorites.jpg" width="200" alt="Favorites" /><br /><sub>Favorites</sub></td>
-    <td align="center"><img src="docs/screenshots/06-cart.jpg" width="200" alt="Cart" /><br /><sub>Cart</sub></td>
-    <td align="center"><img src="docs/screenshots/07-payment.jpg" width="200" alt="Payment" /><br /><sub>Payment</sub></td>
-    <td align="center"><img src="docs/screenshots/08-order-confirmed.jpg" width="200" alt="Order confirmed" /><br /><sub>Order confirmed</sub></td>
+    <td align="center"><img src="docs/screenshots/05-favorites.png" width="200" alt="Favorites" /><br /><sub>Favorites</sub></td>
+    <td align="center"><img src="docs/screenshots/06-cart.png" width="200" alt="Cart" /><br /><sub>Cart</sub></td>
+    <td align="center"><img src="docs/screenshots/07-payment.png" width="200" alt="Payment" /><br /><sub>Payment</sub></td>
+    <td align="center"><img src="docs/screenshots/08-order-confirmed.png" width="200" alt="Order confirmed" /><br /><sub>Order confirmed</sub></td>
   </tr>
 </table>
 
