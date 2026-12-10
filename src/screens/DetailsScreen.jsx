@@ -1,7 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {Animated, Pressable, StatusBar, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import LinearGradient from 'react-native-linear-gradient';
 import {Ionicons} from '@react-native-vector-icons/ionicons';
 import {useStore} from '../store/store';
 import ShoeImage from '../components/ui/ShoeImage';
@@ -19,14 +18,17 @@ const DetailsScreen = ({navigation, route}) => {
   const [expanded, setExpanded] = useState(false);
   const scrollY = useState(() => new Animated.Value(0))[0];
 
-  // Keep the hero photo modest so it doesn't dominate the page.
-  const imageHeight = Math.min(height * 0.42, width);
+  // Framed product photo: the square shot in a rounded card with margins,
+  // below the floating buttons, instead of a full-bleed close-up.
+  const photoTop = insets.top + 64;
+  const photoSize = Math.min(width - SPACING.lg * 2, height * 0.36);
+  const imageHeight = photoTop + photoSize;
   const price = shoe.prices.find(p => p.size === size) || shoe.prices[0];
 
-  // Photo zooms slightly when pulling down and drifts up slower than the content.
+  // Photo grows a little when pulling down and drifts up slower than the content.
   const imageTransform = [
-    {translateY: scrollY.interpolate({inputRange: [-200, 0, imageHeight], outputRange: [-100, 0, imageHeight * 0.4], extrapolateRight: 'clamp'})},
-    {scale: scrollY.interpolate({inputRange: [-200, 0], outputRange: [1.4, 1], extrapolateRight: 'clamp'})},
+    {translateY: scrollY.interpolate({inputRange: [-200, 0, imageHeight], outputRange: [-100, 0, imageHeight * 0.3], extrapolateRight: 'clamp'})},
+    {scale: scrollY.interpolate({inputRange: [-200, 0], outputRange: [1.15, 1], extrapolateRight: 'clamp'})},
   ];
 
   // Add to cart: short loading spinner, then a tick, then go to the cart.
@@ -54,12 +56,9 @@ const DetailsScreen = ({navigation, route}) => {
         onScroll={Animated.event([{nativeEvent: {contentOffset: {y: scrollY}}}], {useNativeDriver: true})}
         contentContainerStyle={{paddingBottom: 120 + insets.bottom}}>
         <Animated.View style={{height: imageHeight, transform: imageTransform}}>
-          <ShoeImage source={shoe.imagelink_portrait} style={StyleSheet.absoluteFill} transition={200} />
-          <LinearGradient
-            colors={['rgba(11,11,13,0.6)', 'rgba(11,11,13,0.18)', 'rgba(11,11,13,0.18)', COLORS.bg]}
-            locations={[0, 0.3, 0.65, 1]}
-            style={StyleSheet.absoluteFill}
-          />
+          <View style={[styles.photoCard, {top: photoTop, width: photoSize, height: photoSize, marginLeft: (width - photoSize) / 2}]}>
+            <ShoeImage source={shoe.imagelink_square} style={StyleSheet.absoluteFill} transition={200} />
+          </View>
         </Animated.View>
 
         <View style={styles.sheet}>
@@ -161,8 +160,15 @@ export default DetailsScreen;
 
 const styles = StyleSheet.create({
   screen: {flex: 1, backgroundColor: COLORS.bg},
+  photoCard: {
+    position: 'absolute',
+    borderRadius: RADIUS.xl,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
+  },
   sheet: {
-    marginTop: -SPACING.xxl,
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.lg,
     backgroundColor: COLORS.bg,
