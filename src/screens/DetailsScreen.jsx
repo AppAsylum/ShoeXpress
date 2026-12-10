@@ -18,7 +18,8 @@ const DetailsScreen = ({navigation, route}) => {
   const [expanded, setExpanded] = useState(false);
   const scrollY = useState(() => new Animated.Value(0))[0];
 
-  const imageHeight = Math.min(height * 0.56, width * 1.25);
+  // Keep the hero photo modest so it doesn't dominate the page.
+  const imageHeight = Math.min(height * 0.42, width);
   const price = shoe.prices.find(p => p.size === size) || shoe.prices[0];
 
   // Photo zooms slightly when pulling down and drifts up slower than the content.
@@ -43,8 +44,8 @@ const DetailsScreen = ({navigation, route}) => {
         <Animated.View style={{height: imageHeight, transform: imageTransform}}>
           <ShoeImage source={shoe.imagelink_portrait} style={StyleSheet.absoluteFill} transition={200} />
           <LinearGradient
-            colors={['rgba(11,11,13,0.55)', 'rgba(11,11,13,0)', 'rgba(11,11,13,0)', COLORS.bg]}
-            locations={[0, 0.25, 0.7, 1]}
+            colors={['rgba(11,11,13,0.6)', 'rgba(11,11,13,0.18)', 'rgba(11,11,13,0.18)', COLORS.bg]}
+            locations={[0, 0.3, 0.65, 1]}
             style={StyleSheet.absoluteFill}
           />
         </Animated.View>
