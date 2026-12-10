@@ -4,7 +4,7 @@
   "private": true,
   "main": "index.js",
   "scripts": {
-    "ios": "react-native run-ios --simulator \"iPhone 13\"",
+    "ios": "react-native run-ios --device --extra-params \"-allowProvisioningUpdates\"",
     "start": "react-native start",
     "pods": "cd ios && bundle exec pod install",
     "lint": "eslint .",

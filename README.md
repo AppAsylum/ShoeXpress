@@ -62,14 +62,14 @@ Requires Xcode, Node 22+, Ruby with Bundler, and CocoaPods.
 npm install
 bundle install      # first time only
 npm run pods        # installs iOS native dependencies
-npm run ios         # builds and opens the app in the iPhone 13 simulator
+npm run ios         # builds and installs the app on a USB-connected iPhone
 ```
 
 The first iOS build takes a while. After that, `npm start` and pressing `i` reopens the app, and JavaScript changes reload instantly. Run `npm run pods` again after adding a package with native code.
 
 | Command | What it does |
 |---|---|
-| `npm run ios` | Build and run on the iPhone 13 simulator |
+| `npm run ios` | Build and run on a connected iPhone (Developer Mode on, Apple ID signed in to Xcode) |
 | `npm start` | Start Metro, the JavaScript dev server |
 | `npm run pods` | Install iOS native dependencies |
 | `npm test` | Run the tests |
