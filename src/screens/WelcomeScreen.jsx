@@ -31,9 +31,24 @@ const SLIDES = [
   },
 ];
 
+// The welcome photos are 2:3 portraits with the shoes near the bottom.
+const PHOTO_ASPECT = 1620 / 1080;
+const SHOE_BOTTOM = 0.93; // fraction of photo height where the shoes end
+const PARALLAX = 0.05; // fraction of screen width the photo drifts per page
+
 const WelcomeScreen = ({navigation}) => {
   const {width, height} = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  // Height of the tallest slide's text block, measured on layout.
+  const [copyH, setCopyH] = useState(200);
+  const copyBottom = insets.bottom + 150;
+  // Show the whole photo width (no side crop) and slide it up so the shoes sit
+  // just above the headline on every screen size. The photo is a little wider
+  // than the screen so the parallax drift never shows an empty edge.
+  const photoW = width * (1 + PARALLAX * 2);
+  const photoH = photoW * PHOTO_ASPECT;
+  const textTop = height - copyBottom - copyH;
+  const photoTop = Math.min(0, textTop - SPACING.sm - photoH * SHOE_BOTTOM);
   const completeOnboarding = useStore(s => s.completeOnboarding);
   const listRef = useRef(null);
   // scrollX drives the photo parallax on the native thread; dotsX mirrors it on
@@ -75,19 +90,39 @@ const WelcomeScreen = ({navigation}) => {
           // Slight parallax: the photo drifts slower than the page.
           const translateX = scrollX.interpolate({
             inputRange: [(i - 1) * width, i * width, (i + 1) * width],
-            outputRange: [-width * 0.25, 0, width * 0.25],
+            outputRange: [-width * PARALLAX, 0, width * PARALLAX],
+            extrapolate: 'clamp',
           });
           return (
             <View style={{width, height, overflow: 'hidden'}}>
-              <Animated.View style={[StyleSheet.absoluteFill, {transform: [{translateX}]}]}>
+              <Animated.View
+                style={{
+                  position: 'absolute',
+                  top: photoTop,
+                  left: -width * PARALLAX,
+                  width: photoW,
+                  height: photoH,
+                  transform: [{translateX}],
+                }}>
                 <Image source={item.image} style={StyleSheet.absoluteFill} resizeMode="cover" />
+                {/* Fade the photo's bottom edge (below the shoes) into the background. */}
+                <LinearGradient
+                  colors={['rgba(11,11,13,0)', COLORS.bg]}
+                  locations={[SHOE_BOTTOM - 0.02, 1]}
+                  style={StyleSheet.absoluteFill}
+                />
               </Animated.View>
+              {/* Darken behind the status bar and logo. */}
               <LinearGradient
-                colors={['rgba(11,11,13,0.35)', 'rgba(11,11,13,0)', 'rgba(11,11,13,0.85)', COLORS.bg]}
-                locations={[0, 0.3, 0.62, 0.82]}
-                style={StyleSheet.absoluteFill}
+                colors={['rgba(11,11,13,0.45)', 'rgba(11,11,13,0)']}
+                style={[styles.topShade, {height: insets.top + 90}]}
               />
-              <View style={[styles.copy, {bottom: insets.bottom + 150}]}>
+              <View
+                style={[styles.copy, {bottom: copyBottom}]}
+                onLayout={e => {
+                  const h = Math.ceil(e.nativeEvent.layout.height);
+                  setCopyH(prev => (h > prev || prev === 200 ? h : prev));
+                }}>
                 <View style={styles.eyebrow}>
                   <Text style={styles.eyebrowText}>{item.eyebrow}</Text>
                 </View>
@@ -146,6 +181,7 @@ const styles = StyleSheet.create({
   },
   skip: {paddingHorizontal: SPACING.sm},
   copy: {position: 'absolute', left: SPACING.lg, right: SPACING.lg},
+  topShade: {position: 'absolute', top: 0, left: 0, right: 0},
   eyebrow: {
     alignSelf: 'flex-start',
     backgroundColor: COLORS.accentSoft,
