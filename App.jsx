@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
-import {StatusBar, StyleSheet, Text, View} from 'react-native';
-import {NavigationContainer, DarkTheme} from '@react-navigation/native';
+import {DevSettings, StatusBar, StyleSheet, Text, View} from 'react-native';
+import {NavigationContainer, DarkTheme, createNavigationContainerRef} from '@react-navigation/native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import {Ionicons} from '@react-native-vector-icons/ionicons';
 import Toast from 'react-native-toast-message';
@@ -38,6 +38,19 @@ const toastConfig = {
   success: props => <ToastCard {...props} />,
 };
 
+const navigationRef = createNavigationContainerRef();
+
+// Development builds only: shake the phone → "Show welcome screen" replays the
+// onboarding carousel without reinstalling the app.
+if (__DEV__) {
+  DevSettings.addMenuItem('Show welcome screen', () => {
+    useStore.setState({hasOnboarded: false});
+    if (navigationRef.isReady()) {
+      navigationRef.reset({index: 0, routes: [{name: 'Welcome'}]});
+    }
+  });
+}
+
 const useHydrated = () => {
   const [hydrated, setHydrated] = useState(useStore.persist.hasHydrated());
   useEffect(() => {
@@ -60,7 +73,7 @@ const App = () => {
     <SafeAreaProvider>
       <View style={styles.root}>
         <StatusBar barStyle="light-content" />
-        <NavigationContainer theme={navTheme}>
+        <NavigationContainer ref={navigationRef} theme={navTheme}>
           <AppNavigator initialRouteName={hasOnboarded ? 'Login' : 'Welcome'} />
         </NavigationContainer>
         <Toast config={toastConfig} topOffset={56} />
