@@ -34,26 +34,22 @@ const SLIDES = [
 // The welcome photos are 2:3 portraits with the shoes near the bottom.
 const PHOTO_ASPECT = 1620 / 1080;
 const SHOE_BOTTOM = 0.93; // fraction of photo height where the shoes end
-const PARALLAX = 0.05; // fraction of screen width the photo drifts per page
 
 const WelcomeScreen = ({navigation}) => {
   const {width, height} = useWindowDimensions();
   const insets = useSafeAreaInsets();
   // Height of the tallest slide's text block, measured on layout.
-  const [copyH, setCopyH] = useState(200);
+  const [copyH, setCopyH] = useState(0);
   const copyBottom = insets.bottom + 150;
-  // Show the whole photo width (no side crop) and slide it up so the shoes sit
-  // just above the headline on every screen size. The photo is a little wider
-  // than the screen so the parallax drift never shows an empty edge.
-  const photoW = width * (1 + PARALLAX * 2);
-  const photoH = photoW * PHOTO_ASPECT;
-  const textTop = height - copyBottom - copyH;
+  // Show the photo at its real shape across the full screen width (no side
+  // crop, no upscaling past the width) and move it up so the shoes end just
+  // above the headline on every screen size.
+  const photoH = width * PHOTO_ASPECT;
+  const textTop = height - copyBottom - (copyH || 200);
   const photoTop = Math.min(0, textTop - SPACING.sm - photoH * SHOE_BOTTOM);
+  const shoeBottom = photoTop + photoH * SHOE_BOTTOM;
   const completeOnboarding = useStore(s => s.completeOnboarding);
   const listRef = useRef(null);
-  // scrollX drives the photo parallax on the native thread; dotsX mirrors it on
-  // the JS side because width (used by the pager dots) can't animate natively.
-  const scrollX = useState(() => new Animated.Value(0))[0];
   const dotsX = useState(() => new Animated.Value(0))[0];
   const [index, setIndex] = useState(0);
   const isLast = index === SLIDES.length - 1;
@@ -80,48 +76,33 @@ const WelcomeScreen = ({navigation}) => {
         bounces={false}
         showsHorizontalScrollIndicator={false}
         scrollEventThrottle={16}
-        onScroll={Animated.event([{nativeEvent: {contentOffset: {x: scrollX}}}], {
-          useNativeDriver: true,
-          listener: e => dotsX.setValue(e.nativeEvent.contentOffset.x),
-        })}
+        onScroll={e => dotsX.setValue(e.nativeEvent.contentOffset.x)}
         onMomentumScrollEnd={e => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
         getItemLayout={(_, i) => ({length: width, offset: width * i, index: i})}
-        renderItem={({item, index: i}) => {
-          // Slight parallax: the photo drifts slower than the page.
-          const translateX = scrollX.interpolate({
-            inputRange: [(i - 1) * width, i * width, (i + 1) * width],
-            outputRange: [-width * PARALLAX, 0, width * PARALLAX],
-            extrapolate: 'clamp',
-          });
-          return (
+        renderItem={({item}) => (
             <View style={{width, height, overflow: 'hidden'}}>
-              <Animated.View
-                style={{
-                  position: 'absolute',
-                  top: photoTop,
-                  left: -width * PARALLAX,
-                  width: photoW,
-                  height: photoH,
-                  transform: [{translateX}],
-                }}>
-                <Image source={item.image} style={StyleSheet.absoluteFill} resizeMode="cover" />
-                {/* Fade the photo's bottom edge (below the shoes) into the background. */}
+              <Image
+                source={item.image}
+                style={{position: 'absolute', top: photoTop, left: 0, width, height: photoH}}
+                resizeMode="cover"
+              />
+              {/* Below the shoes: fade the photo into the background, then solid. */}
+              <View style={[styles.fill, {top: shoeBottom, height: photoTop + photoH - shoeBottom}]}>
+                <LinearGradient colors={['rgba(11,11,13,0)', COLORS.bg]} style={StyleSheet.absoluteFill} />
+              </View>
+              <View style={[styles.fill, {top: photoTop + photoH, bottom: 0, backgroundColor: COLORS.bg}]} />
+              {/* Darken behind the status bar and logo. */}
+              <View style={[styles.fill, {top: 0, height: insets.top + 90}]}>
                 <LinearGradient
-                  colors={['rgba(11,11,13,0)', COLORS.bg]}
-                  locations={[SHOE_BOTTOM - 0.02, 1]}
+                  colors={['rgba(11,11,13,0.45)', 'rgba(11,11,13,0)']}
                   style={StyleSheet.absoluteFill}
                 />
-              </Animated.View>
-              {/* Darken behind the status bar and logo. */}
-              <LinearGradient
-                colors={['rgba(11,11,13,0.45)', 'rgba(11,11,13,0)']}
-                style={[styles.topShade, {height: insets.top + 90}]}
-              />
+              </View>
               <View
                 style={[styles.copy, {bottom: copyBottom}]}
                 onLayout={e => {
                   const h = Math.ceil(e.nativeEvent.layout.height);
-                  setCopyH(prev => (h > prev || prev === 200 ? h : prev));
+                  setCopyH(prev => Math.max(prev, h));
                 }}>
                 <View style={styles.eyebrow}>
                   <Text style={styles.eyebrowText}>{item.eyebrow}</Text>
@@ -130,8 +111,7 @@ const WelcomeScreen = ({navigation}) => {
                 <Text style={[TYPE.body, styles.body]}>{item.body}</Text>
               </View>
             </View>
-          );
-        }}
+        )}
       />
 
       {/* Top bar */}
@@ -181,7 +161,7 @@ const styles = StyleSheet.create({
   },
   skip: {paddingHorizontal: SPACING.sm},
   copy: {position: 'absolute', left: SPACING.lg, right: SPACING.lg},
-  topShade: {position: 'absolute', top: 0, left: 0, right: 0},
+  fill: {position: 'absolute', left: 0, right: 0},
   eyebrow: {
     alignSelf: 'flex-start',
     backgroundColor: COLORS.accentSoft,
